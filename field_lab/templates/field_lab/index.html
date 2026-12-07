@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GaloisLab — Galua Maydonlari va Kriptografiya Platformasi</title>
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-sidebar: #0f1623;
+            --bg-card: #131c2e;
+            --bg-input: #0b101b;
+            --border: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --green: #10b981;
+            --purple: #a855f7;
+            --amber: #f59e0b;
+            --red: #f87171;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 270px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+            padding: 0 10px 18px 10px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .brand span { color: var(--text-main); font-weight: 400; font-size: 0.85rem; display: block; margin-top: 2px; }
+        .nav-group {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin: 14px 10px 6px 10px;
+            font-weight: 700;
+        }
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            margin-bottom: 3px;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:hover { background: #1e293b; color: white; }
+        .nav-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-weight: 600;
+            border-left: 3px solid var(--accent);
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 270px;
+            flex: 1;
+            padding: 24px 32px;
+            max-width: calc(100vw - 270px);
+        }
+
+        /* TOP GLOBAL BAR */
+        .topbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .field-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .field-controls input {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+        .pill-btn {
+            background: #1e293b;
+            color: var(--text-main);
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* CARDS & LAYOUT */
+        .section-panel { display: none; animation: fadeIn 0.2s ease; }
+        .section-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+        .card h2 { font-size: 1.2rem; color: var(--text-main); margin-bottom: 6px; }
+        .card p.desc { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+        label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 5px; margin-top: 10px; }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #090d16;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 14px;
+            width: 100%;
+            font-size: 0.92rem;
+        }
+        .btn-primary:hover { background: var(--accent-hover); color: white; }
+
+        .result-box {
+            background: #060911;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.86rem;
+            line-height: 1.6;
+        }
+
+        .steps { color: #cbd5e1; font-size: 0.84rem; line-height: 1.55; white-space: pre-wrap; }
+        .error { color: var(--red); font-weight: bold; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.83rem; }
+        th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
+        th { background: #0b101b; color: var(--accent); font-weight: 600; }
+        canvas { background: #060911; border: 1px solid var(--border); border-radius: 10px; width: 100%; }
+
+        .badge { padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+        .badge-blue { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+        .badge-prim { background: #059669; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            GaloisLab v2.0
+            <span>Kriptografiya & Algebra Tizimi</span>
+        </div>
+
+        <div class="nav-group">1. Galua Maydonlari</div>
+        <button class="nav-btn active" onclick="switchTab('tab-calc', this)">🧮 Arifmetik Kalkulyator</button>
+        <button class="nav-btn" onclick="switchTab('tab-polys', this)">🧬 Ko‘phadlar & Kayli Jadvali</button>
+        <button class="nav-btn" onclick="switchTab('tab-visual', this)">📊 Sikl & Heatmap Grafiklari</button>
+
+        <div class="nav-group">2. AES-128 Shifrlash</div>
+        <button class="nav-btn" onclick="switchTab('tab-sbox', this)">🛡️ S-Box & SAC Tahlili</button>
+        <button class="nav-btn" onclick="switchTab('tab-mix', this)">🔀 MixColumns Matritsasi</button>
+        <button class="nav-btn" onclick="switchTab('tab-aes-enc', this)">🔒 AES-128 Shifrlash (10 Raund)</button>
+        <button class="nav-btn" onclick="switchTab('tab-aes-dec', this)">🔓 AES-128 Deshifrlash</button>
+        <button class="nav-btn" onclick="switchTab('tab-aes-mode', this)">📝 Matn Shifrlagich (ECB/CBC)</button>
+
+        <div class="nav-group">3. Xatoliklarni Tuzatish</div>
+        <button class="nav-btn" onclick="switchTab('tab-rs', this)">🛰️ Reed-Solomon RS(N, K)</button>
+
+        <div class="nav-group">4. Elliptik Egri Chiziqlar</div>
+        <button class="nav-btn" onclick="switchTab('tab-ecc', this)">📈 ECC Nuqtalar & Grafik</button>
+        <button class="nav-btn" onclick="switchTab('tab-ecdh', this)">🤝 ECDH Kalit Almashish</button>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="field-controls">
+                <span style="font-size:0.85rem; color:var(--text-muted);">Joriy maydon: <b>GF(pⁿ)</b></span>
+                <label style="margin:0;">p:</label>
+                <input type="number" id="p" value="2" style="width:65px;">
+                <label style="margin:0;">n:</label>
+                <input type="number" id="n" value="8" style="width:65px;">
+                <label style="margin:0;">P(x):</label>
+                <input type="text" id="mod_poly" value="x^8 + x^4 + x^3 + x + 1" style="width:210px;">
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="pill-btn" onclick="setPreset(7, 1, '')">GF(7)</button>
+                <button class="pill-btn" onclick="setPreset(2, 4, 'x^4 + x + 1')">GF(2⁴)</button>
+                <button class="pill-btn" onclick="setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1')">AES GF(2⁸)</button>
+                <button class="pill-btn" onclick="setPreset(3, 2, 'x^2 + 1')">GF(3²)</button>
+            </div>
+        </div>
+
+        <!-- 1. ARIFMETIK KALKULYATOR -->
+        <section id="tab-calc" class="section-panel active">
+            <div class="card">
+                <h2>Galua Maydoni Arifmetik Kalkulyatori</h2>
+                <p class="desc">Qo‘shish, ayirish, ko‘paytirish, bo‘lish, darajaga ko‘tarish va Kengaytirilgan Yevklid algoritmi orqali teskari element topish.</p>
+                <div class="grid-3">
+                    <div>
+                        <label>Amal turi:</label>
+                        <select id="operation" onchange="toggleB()">
+                            <option value="add">Qo'shish (A + B)</option>
+                            <option value="sub">Ayirish (A - B)</option>
+                            <option value="mul">Ko'paytirish (A × B)</option>
+                            <option value="div">Bo'lish (A ÷ B)</option>
+                            <option value="pow">Daraja (A ^ k)</option>
+                            <option value="inv">Teskari element (A⁻¹)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>A elementi:</label>
+                        <input type="text" id="a" value="x^6 + x^4 + x + 1">
+                    </div>
+                    <div id="b_group">
+                        <label id="b_label">B elementi:</label>
+                        <input type="text" id="b" value="x^7 + x + 1">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="calculate()">Hisoblash va Qadamlarni Ko‘rish</button>
+                <div id="calc_output" class="result-box" style="display:none;"></div>
+            </div>
+
+            <div class="card">
+                <h2>Oxirgi Hisoblashlar Tarixi</h2>
+                <table>
+                    <thead><tr><th>Maydon</th><th>Modul P(x)</th><th>A</th><th>Amal</th><th>B</th><th>Natija</th><th>Int</th></tr></thead>
+                    <tbody>
+                        {% for item in history %}
+                        <tr>
+                            <td><span class="badge badge-blue">{{ item.field_spec }}</span></td>
+                            <td>{{ item.mod_poly }}</td>
+                            <td>{{ item.operand_a }}</td>
+                            <td><b>{{ item.operation }}</b></td>
+                            <td>{{ item.operand_b }}</td>
+                            <td style="color:var(--green); font-weight:bold;">{{ item.result_poly }}</td>
+                            <td>{{ item.result_int }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" style="color:var(--text-muted);">Hozircha hisoblashlar tarixi bo'sh.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. KO'PHADLAR VA KAYLI JADVALI -->
+        <section id="tab-polys" class="section-panel">
+            <div class="card">
+                <h2>Keltirilmaydigan Ko‘phadlar va Kayli Jadvallari</h2>
+                <p class="desc">Yuqori paneldagi <b>p</b> va <b>n</b> qiymatlari bo‘yicha keltirilmaydigan/primitiv ko‘phadlarni topish hamda qo‘shish/ko‘paytirish jadvallarini qurish.</p>
+                <div class="grid-2">
+                    <button class="btn-primary" onclick="analyze('polys')">Keltirilmaydigan Ko‘phadlarni Topish</button>
+                    <button class="btn-primary" style="background:var(--purple); color:white;" onclick="analyze('cayley')">Kayli Jadvallarini Qurish (pⁿ ≤ 32)</button>
+                </div>
+                <div id="analyze_output" style="margin-top:16px; overflow-x:auto;"></div>
+            </div>
+        </section>
+
+        <!-- 3. GRAFIKLAR -->
+        <section id="tab-visual" class="section-panel">
+            <div class="card">
+                <h2>Sikl Traektoriyasi, Darajalar Tarqalishi va Heatmap</h2>
+                <p class="desc">Generator elementning darajalari aylana bo‘ylab qanday yulduzsimon sikl hosil qilishini va ko‘paytirish issiqlik xaritasini kuzating.</p>
+                <div class="grid-2">
+                    <div>
+                        <label>Generator element (g):</label>
+                        <input type="text" id="vis_gen" value="x">
+                    </div>
+                    <div>
+                        <label>&nbsp;</label>
+                        <button class="btn-primary" style="margin-top:0; background:var(--green);" onclick="renderCharts()">Grafiklarni Chizish</button>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-top:18px;">
+                    <div><label>Aylana Sikl Traektoriyasi (gᵏ)</label><canvas id="orbitCanvas" width="380" height="320"></canvas></div>
+                    <div><label>Darajalar Tarqalishi (k → qiymat)</label><canvas id="lineCanvas" width="380" height="320"></canvas></div>
+                </div>
+                <div class="grid-2" style="margin-top:18px;">
+                    <div><label>Ko‘paytirish Heatmap (pⁿ ≤ 32)</label><canvas id="heatmapCanvas" width="360" height="360"></canvas></div>
+                    <div><label>Elementlar Multiplikativ Tartibi</label><div id="orderStats" class="result-box" style="margin-top:0;"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. AES S-BOX -->
+        <section id="tab-sbox" class="section-panel">
+            <div class="card">
+                <h2>AES S-Box Generatsiyasi va Kriptografik Tahlil — GF(2⁸)</h2>
+                <p class="desc">Multiplikativ inversiya va affin transformatsiya asosida 16×16 S-Box qurish, Nochiziqlilik va Strict Avalanche Criterion (SAC) grafiklarini tekshirish.</p>
+                <button class="btn-primary" style="background:var(--amber);" onclick="generateSBox()">AES S-Box va Grafiklarni Yaratish</button>
+                <div id="sbox_metrics" class="result-box" style="display:none;"></div>
+                <div class="grid-2" style="margin-top:18px;">
+                    <div id="sbox_table_wrap" style="overflow-x:auto;"></div>
+                    <div>
+                        <label>Nochiziqlilik Grafigi (x → S(x))</label>
+                        <canvas id="sboxScatterCanvas" width="420" height="250"></canvas>
+                        <label style="margin-top:12px;">SAC — Bitlar Lavinasi Matritsasi (ideal ≈ 0.50)</label>
+                        <canvas id="sacCanvas" width="420" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. MIXCOLUMNS -->
+        <section id="tab-mix" class="section-panel">
+            <div class="card">
+                <h2>AES MixColumns / InvMixColumns Matritsa Simulyatori</h2>
+                <p class="desc">4×4 State matritsasining MDS matritsaga ko‘paytirilishini har bir bayt bo‘yicha kuzating.</p>
+                <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <button class="pill-btn" onclick="loadMixPreset('fips')">FIPS-197 Test</button>
+                    <button class="pill-btn" onclick="loadMixPreset('single_bit')">1-bit Diffuziya</button>
+                    <button class="pill-btn" style="border-color:var(--green); color:var(--green);" onclick="applyMixOutputToInput()">Natijani Kirishga O‘tkazish</button>
+                </div>
+                <input type="text" id="mc_input" value="DB 13 53 45 F2 0A 22 5C 01 01 01 01 C6 C6 C6 C6" style="font-family:monospace;">
+                <div class="grid-2">
+                    <button class="btn-primary" onclick="runMixColumns(false)">MixColumns</button>
+                    <button class="btn-primary" style="background:var(--purple); color:white;" onclick="runMixColumns(true)">InvMixColumns</button>
+                </div>
+                <div id="mc_visual_area" style="display:none; margin-top:20px;">
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:10px; align-items:center; text-align:center;">
+                        <div><div style="color:var(--amber); font-size:0.8rem; margin-bottom:4px;">MDS Matritsa</div><div id="mc_mds_table"></div></div>
+                        <div style="font-size:1.4rem; color:var(--accent);">×</div>
+                        <div><div style="color:var(--accent); font-size:0.8rem; margin-bottom:4px;">Kirish State</div><div id="mc_in_table"></div></div>
+                        <div style="font-size:1.4rem; color:var(--green);">=</div>
+                        <div><div style="color:var(--green); font-size:0.8rem; margin-bottom:4px;">Chiqish State</div><div id="mc_out_table"></div></div>
+                    </div>
+                    <div id="mc_steps_box" class="result-box"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. AES-128 SHIFRLASH -->
+        <section id="tab-aes-enc" class="section-panel">
+            <div class="card">
+                <h2>To‘liq AES-128 Shifrlash Kuzatuvchisi (0–10 Raund)</h2>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <button class="pill-btn" onclick="loadAesPreset('fips')">FIPS-197 Test Vektori</button>
+                    <button class="pill-btn" onclick="loadAesPreset('zeros')">Nollar Testi (00..00)</button>
+                </div>
+                <div class="grid-2">
+                    <div><label>Plaintext (16 bayt Hex):</label><input type="text" id="aes_pt" value="32 43 F6 A8 88 5A 30 8D 31 31 98 A2 E0 37 07 34" style="font-family:monospace;"></div>
+                    <div><label>Cipher Key (16 bayt Hex):</label><input type="text" id="aes_key" value="2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C" style="font-family:monospace;"></div>
+                </div>
+                <button class="btn-primary" style="background:var(--green);" onclick="runAes128Trace()">10 Raundni Shifrlash va Tahlil Qilish</button>
+                <div id="aes_summary" class="result-box" style="display:none;"></div>
+                <div id="aes_chart_wrap" style="display:none; margin-top:15px;">
+                    <label>Raundlar bo‘yicha Bitlar Diffuziyasi (128 bitdan)</label>
+                    <canvas id="aesAvalancheCanvas" width="800" height="170"></canvas>
+                </div>
+                <div id="aes_rounds_container" style="margin-top:16px;"></div>
+            </div>
+        </section>
+
+        <!-- 7. AES-128 DESHIFRLASH -->
+        <section id="tab-aes-dec" class="section-panel">
+            <div class="card">
+                <h2>AES-128 Deshifrlash Kuzatuvchisi (K₁₀ → K₀)</h2>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <button class="pill-btn" onclick="loadAesDecPreset()">FIPS-197 Ciphertext</button>
+                    <button class="pill-btn" style="border-color:var(--green); color:var(--green);" onclick="copyLastCiphertext()">Oldingi shifrlangan Ciphertext ni yuklash</button>
+                </div>
+                <div class="grid-2">
+                    <div><label>Ciphertext (16 bayt Hex):</label><input type="text" id="aes_dec_ct" value="39 25 84 1D 02 DC 09 FB DC 11 85 97 19 6A 0B 32" style="font-family:monospace;"></div>
+                    <div><label>Cipher Key (16 bayt Hex):</label><input type="text" id="aes_dec_key" value="2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C" style="font-family:monospace;"></div>
+                </div>
+                <button class="btn-primary" style="background:var(--purple); color:white;" onclick="runAes128DecryptTrace()">Deshifrlashni Bajarish</button>
+                <div id="aes_dec_summary" class="result-box" style="display:none;"></div>
+                <div id="aes_dec_rounds_container" style="margin-top:16px;"></div>
+            </div>
+        </section>
+
+        <!-- 8. ECB / CBC MATN SHIFRLAGICH -->
+        <section id="tab-aes-mode" class="section-panel">
+            <div class="card">
+                <h2>Matn Shifrlagich — AES-128 ECB / CBC + PKCS#7 Padding</h2>
+                <div class="grid-2">
+                    <div>
+                        <label>Amal:</label>
+                        <select id="mode_action" onchange="toggleCipherUi()">
+                            <option value="encrypt">Shifrlash (Encrypt)</option>
+                            <option value="decrypt">Deshifrlash (Decrypt)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Rejim:</label>
+                        <select id="cipher_mode" onchange="toggleCipherUi()">
+                            <option value="CBC">CBC (IV zanjirli)</option>
+                            <option value="ECB">ECB (Mustaqil bloklar)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label>Kalit formati:</label>
+                        <select id="key_format"><option value="text">Matn (16 belgi)</option><option value="hex">Hex (16 bayt)</option></select>
+                    </div>
+                    <div><label>Kalit (16 bayt):</label><input type="text" id="mode_key" value="Toshkent2026AES!" style="font-family:monospace;"></div>
+                </div>
+                <div id="iv_row"><label>IV (16 bayt Hex — bo‘sh qoldirilsa avtomatik yaratiladi):</label><input type="text" id="mode_iv" style="font-family:monospace;"></div>
+                <div id="input_fmt_row"><label>Kirish formati:</label><select id="input_format"><option value="text">UTF-8 Matn</option><option value="hex">Hex baytlar</option></select></div>
+                <label id="payload_label">Matn:</label>
+                <textarea id="mode_payload" rows="3">Salom! Galua maydoni GF(2^8) asosidagi AES-128 CBC testi.</textarea>
+                <div class="grid-2">
+                    <button class="btn-primary" onclick="runAesBlockMode()">Bajarish</button>
+                    <button id="send_to_decrypt_btn" class="btn-primary" style="background:var(--green); display:none;" onclick="transferToDecrypt()">Natijani Deshifrlashga O‘tkazish</button>
+                </div>
+                <div id="mode_result_box" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 9. REED-SOLOMON -->
+        <section id="tab-rs" class="section-panel">
+            <div class="card">
+                <h2>Reed-Solomon Xatoliklarni Tuzatish — RS(N, K)</h2>
+                <p class="desc">Berlekamp-Massey, Chien Search va Forney algoritmlari orqali uzatish kanalida buzilgan baytlarni aniqlash va tiklash.</p>
+                <div class="grid-2">
+                    <div><label>Axborot (UTF-8 matn):</label><input type="text" id="rs_msg" value="Galua Maydoni 2026"></div>
+                    <div>
+                        <label>Nazorat baytlari (2t):</label>
+                        <select id="rs_nsym">
+                            <option value="2">2 bayt (t = 1 xato)</option>
+                            <option value="4">4 bayt (t = 2 xato)</option>
+                            <option value="6" selected>6 bayt (t = 3 xato)</option>
+                            <option value="8">8 bayt (t = 4 xato)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div><label>Buziladigan bayt indekslari (0-dan):</label><input type="text" id="rs_corrupt_pos" value="1, 5, 14"></div>
+                    <div><label>Xato XOR maskalari (Hex):</label><input type="text" id="rs_corrupt_val" value="FF, A5, 3C"></div>
+                </div>
+                <button class="btn-primary" style="background:var(--green);" onclick="runReedSolomon()">RS Kodlash va Xatolarni Tuzatish</button>
+                <div id="rs_output" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 10. ELLIPTIK EGRI CHIZIQLAR -->
+        <section id="tab-ecc" class="section-panel">
+            <div class="card">
+                <h2>Elliptik Egri Chiziqlar (ECC) — y² ≡ x³ + ax + b (mod p)</h2>
+                <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <button class="pill-btn" onclick="setEccPreset(17, 2, 2, 5, 1, 6)">y² = x³ + 2x + 2 (mod 17)</button>
+                    <button class="pill-btn" onclick="setEccPreset(23, 1, 1, 3, 10, 7)">y² = x³ + x + 1 (mod 23)</button>
+                    <button class="pill-btn" onclick="setEccPreset(97, 2, 3, 3, 6, 12)">y² = x³ + 2x + 3 (mod 97)</button>
+                </div>
+                <div class="grid-3">
+                    <div><label>Tub son p:</label><input type="number" id="ecc_p" value="17"></div>
+                    <div><label>a:</label><input type="number" id="ecc_a" value="2"></div>
+                    <div><label>b:</label><input type="number" id="ecc_b" value="2"></div>
+                </div>
+                <div class="grid-3">
+                    <div><label>Amal:</label><select id="ecc_action" onchange="toggleEccInputs()"><option value="scalar">k · P</option><option value="add">P + Q</option></select></div>
+                    <div><label>P(x):</label><input type="number" id="ecc_px" value="5"></div>
+                    <div><label>P(y):</label><input type="number" id="ecc_py" value="1"></div>
+                </div>
+                <div id="ecc_k_box"><label>Skalyar k:</label><input type="number" id="ecc_k" value="6" min="1"></div>
+                <div id="ecc_q_box" class="grid-2" style="display:none;">
+                    <div><label>Q(x):</label><input type="number" id="ecc_qx" value="6"></div>
+                    <div><label>Q(y):</label><input type="number" id="ecc_qy" value="3"></div>
+                </div>
+                <button class="btn-primary" onclick="runEcc()">ECC Hisoblash va Grafik Chizish</button>
+                <div class="grid-2" style="margin-top:18px;">
+                    <canvas id="eccCanvas" width="420" height="420"></canvas>
+                    <div>
+                        <div id="ecc_output" class="result-box" style="margin-top:0; display:none;"></div>
+                        <div id="ecc_points_list" class="result-box" style="max-height:200px; overflow-y:auto; display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11. ECDH KALIT ALMASHISH -->
+        <section id="tab-ecdh" class="section-panel">
+            <div class="card">
+                <h2>ECDH (Elliptic Curve Diffie-Hellman) Kalit Almashish</h2>
+                <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <button class="pill-btn" onclick="randomizeEcdhKeys()">Tasodifiy d_A, d_B</button>
+                    <button id="use_ecdh_in_aes_btn" class="pill-btn" style="border-color:var(--green); color:var(--green); display:none;" onclick="sendEcdhKeyToAes()">Kalitni AES-128 ga O‘tkazish</button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
+                    <div><label>p:</label><input type="number" id="ecdh_p" value="97"></div>
+                    <div><label>a:</label><input type="number" id="ecdh_a" value="2"></div>
+                    <div><label>b:</label><input type="number" id="ecdh_b" value="3"></div>
+                    <div><label>G(x):</label><input type="number" id="ecdh_gx" value="3"></div>
+                    <div><label>G(y):</label><input type="number" id="ecdh_gy" value="6"></div>
+                </div>
+                <div class="grid-2" style="margin-top:10px;">
+                    <div style="background:#0b101b; padding:12px; border-radius:8px; border:1px solid #1e3a8a;">
+                        <label style="color:var(--accent); margin-top:0;">👩 Alice maxfiy kaliti (d_A):</label>
+                        <input type="number" id="ecdh_da" value="14" min="2">
+                    </div>
+                    <div style="background:#0b101b; padding:12px; border-radius:8px; border:1px solid #581c87;">
+                        <label style="color:#c084fc; margin-top:0;">👨 Bob maxfiy kaliti (d_B):</label>
+                        <input type="number" id="ecdh_db" value="23" min="2">
+                    </div>
+                </div>
+                <button class="btn-primary" style="background:var(--green);" onclick="runEcdh()">ECDH Almashishni Bajarish</button>
+                <div id="ecdh_output" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let lastMixFlatOut = [];
+        let lastAesCiphertext = "";
+        let lastModeCipherHex = "";
+        let lastModeIvHex = "";
+        let lastEcdhAesKey = "";
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        function setPreset(p, n, poly) {
+            document.getElementById('p').value = p;
+            document.getElementById('n').value = n;
+            document.getElementById('mod_poly').value = poly;
+        }
+
+        function toggleB() {
+            const op = document.getElementById('operation').value;
+            document.getElementById('b_group').style.display = (op === 'inv') ? 'none' : 'block';
+            document.getElementById('b_label').innerText = (op === 'pow') ? 'Daraja ko‘rsatkichi (k):' : 'B elementi:';
+        }
+
+        async function calculate() {
+            const payload = {
+                p: document.getElementById('p').value,
+                n: document.getElementById('n').value,
+                mod_poly: document.getElementById('mod_poly').value,
+                operation: document.getElementById('operation').value,
+                a: document.getElementById('a').value,
+                b: document.getElementById('b').value
+            };
+            const res = await fetch('/api/calculate/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const out = document.getElementById('calc_output');
+            out.style.display = 'block';
+
+            if (data.status === 'error') {
+                out.innerHTML = `<span class="error">Xatolik: ${data.message}</span>`;
+                return;
+            }
+            const r = data.data.result;
+            out.innerHTML = `
+                <div><b>Natija (Polinom):</b> <span style="color:#38bdf8; font-size:1.1rem;">${r.poly}</span></div>
+                <div><b>Vektor ko'rinishi:</b> [${r.vector.join(', ')}] | <b>Butun son:</b> ${r.int} ${r.hex ? '| <b>Hex:</b> ' + r.hex : ''}</div>
+                <hr style="border-color:#334155; margin:10px 0;">
+                <div class="steps"><b>Qadamma-qadam yechim:</b>
+${data.data.steps.join('\n')}</div>
+            `;
+        }
+
+        async function analyze(action) {
+            const payload = {
+                p: document.getElementById('p').value,
+                n: document.getElementById('n').value,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: action
+            };
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const box = document.getElementById('analyze_output');
+
+            if (data.status === 'error') {
+                box.innerHTML = `<div class="result-box error">${data.message}</div>`;
+                return;
+            }
+            if (action === 'polys') {
+                let html = `<table><tr><th>Ko'phad P(x)</th><th>Vektor</th><th>Holati</th><th>Tanlash</th></tr>`;
+                data.polys.forEach(item => {
+                    html += `<tr>
+                        <td style="font-family:monospace;">${item.poly}</td>
+                        <td>[${item.vector.join(', ')}]</td>
+                        <td>${item.primitive ? '<span class="badge-prim">Primitiv</span>' : 'Keltirilmaydigan'}</td>
+                        <td><button class="pill-btn" onclick="document.getElementById('mod_poly').value='${item.poly}'">Qo'llash</button></td>
+                    </tr>`;
+                });
+                box.innerHTML = html + `</table>`;
+            } else if (action === 'cayley') {
+                const t = data.tables;
+                const buildTable = (title, matrix) => {
+                    let h = `<h4 style="margin-top:16px; color:var(--accent);">${title}</h4><table><tr><th>*</th>` + t.labels.map(l => `<th>${l}</th>`).join('') + `</tr>`;
+                    matrix.forEach((row, i) => {
+                        h += `<tr><th>${t.labels[i]}</th>` + row.map(c => `<td>${c}</td>`).join('') + `</tr>`;
+                    });
+                    return h + `</table>`;
+                };
+                box.innerHTML = buildTable("Qo'shish jadvali (+)", t.add_table) + buildTable("Ko'paytirish jadvali (×)", t.mul_table);
+            }
+        }
+
+        async function renderCharts() {
+            const payload = {
+                p: document.getElementById('p').value,
+                n: document.getElementById('n').value,
+                mod_poly: document.getElementById('mod_poly').value,
+                generator: document.getElementById('vis_gen').value,
+                action: 'visual'
+            };
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status === 'error') {
+                alert(data.message);
+                return;
+            }
+            const v = data.visual;
+            drawOrbitCircle(v.orbit, v.order);
+            drawPowerLine(v.orbit, v.order);
+            drawHeatmap(v.heatmap, v.order);
+
+            let statsHtml = `<b>Generator:</b> ${v.generator} (Sikl uzunligi: ${v.orbit.length - 1})<hr style="border-color:#334155; margin:8px 0;">`;
+            statsHtml += `<b>Elementlarning multiplikativ tartiblari:</b><br><br>`;
+            v.order_distribution.forEach(item => {
+                const barWidth = Math.round((item.count / (v.order - 1)) * 100);
+                statsHtml += `Tartib <b>${item.order}</b>: ${item.count} ta element 
+                <div style="background:#334155; height:8px; border-radius:4px; margin:4px 0 10px 0;">
+                    <div style="background:#38bdf8; width:${barWidth}%; height:8px; border-radius:4px;"></div>
+                </div>`;
+            });
+            document.getElementById('orderStats').innerHTML = statsHtml;
+        }
+
+        function drawOrbitCircle(orbit, order) {
+            const canvas = document.getElementById('orbitCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2, cy = canvas.height / 2, r = 125;
+            const N = order - 1;
+            const coords = {};
+
+            for (let i = 1; i <= N; i++) {
+                const angle = (2 * Math.PI * (i - 1)) / N - Math.PI / 2;
+                const x = cx + r * Math.cos(angle);
+                const y = cy + r * Math.sin(angle);
+                coords[i] = {x, y};
+
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            orbit.forEach((pt, idx) => {
+                const pos = coords[pt.int];
+                if (!pos) return;
+                if (idx === 0) ctx.moveTo(pos.x, pos.y);
+                else ctx.lineTo(pos.x, pos.y);
+            });
+            ctx.stroke();
+
+            if (coords[1]) {
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.arc(coords[1].x, coords[1].y, 6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+
+        function drawPowerLine(orbit, order) {
+            const canvas = document.getElementById('lineCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const pad = 35;
+            const w = canvas.width - pad * 2;
+            const h = canvas.height - pad * 2;
+
+            ctx.strokeStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(pad, pad);
+            ctx.lineTo(pad, pad + h);
+            ctx.lineTo(pad + w, pad + h);
+            ctx.stroke();
+
+            if (orbit.length < 2) return;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            orbit.forEach((pt, idx) => {
+                const x = pad + (idx / (orbit.length - 1)) * w;
+                const y = pad + h - (pt.int / (order - 1)) * h;
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            orbit.forEach((pt, idx) => {
+                const x = pad + (idx / (orbit.length - 1)) * w;
+                const y = pad + h - (pt.int / (order - 1)) * h;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+        }
+
+        function drawHeatmap(matrix, order) {
+            const canvas = document.getElementById('heatmapCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!matrix || matrix.length === 0) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '14px sans-serif';
+                ctx.fillText("Heatmap faqat p^n <= 32 uchun ko'rsatiladi", 45, 180);
+                return;
+            }
+
+            const size = matrix.length;
+            const cell = canvas.width / size;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const val = matrix[r][c];
+                    const ratio = val / (order - 1);
+                    const hue = Math.round(210 - ratio * 190);
+                    ctx.fillStyle = val === 0 ? '#0f172a' : `hsl(${hue}, 85%, 50%)`;
+                    ctx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
+                }
+            }
+        }
+
+        async function generateSBox() {
+            if (document.getElementById('p').value != 2 || document.getElementById('n').value != 8) {
+                setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1');
+            }
+
+            const payload = {
+                p: 2,
+                n: 8,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: 'sbox'
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status === 'error') {
+                alert(data.message);
+                return;
+            }
+
+            const sb = data.sbox;
+            const metricsBox = document.getElementById('sbox_metrics');
+            metricsBox.style.display = 'block';
+            metricsBox.innerHTML = `
+                <div><b>Modul ko'phad P(x):</b> ${sb.mod_poly}</div>
+                <div><b>O'rtacha Avalanche effekti:</b> <span style="color:#10b981;">${sb.avg_avalanche_bits} bit / 8 bit</span> (Ideal me'yor: 4.0000 bit)</div>
+                <div><b>Qo'zg'almas nuqtalar (S(x) = x):</b> ${sb.fixed_points.length ? sb.fixed_points.join(', ') : 'Mavjud emas (0 ta — mukammal)'} | 
+                     <b>Qarama-qarshi nuqtalar (S(x) = ~x):</b> ${sb.opposite_fixed_points.length ? sb.opposite_fixed_points.join(', ') : 'Mavjud emas (0 ta)'}</div>
+            `;
+
+            const hexDigits = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
+            let tbl = `<table style="font-family:monospace; font-size:0.78rem; margin-top:0;"><tr><th></th>` +
+                      hexDigits.map(h => `<th>_${h}</th>`).join('') + `</tr>`;
+            sb.matrix.forEach((row, rIdx) => {
+                tbl += `<tr><th>${hexDigits[rIdx]}_</th>` +
+                       row.map(val => `<td style="padding:4px;">${val}</td>`).join('') + `</tr>`;
+            });
+            tbl += `</table>`;
+            document.getElementById('sbox_table_wrap').innerHTML = tbl;
+
+            drawSBoxScatter(sb.sbox_flat);
+            drawSACMatrix(sb.sac_matrix);
+        }
+
+        function drawSBoxScatter(sboxFlat) {
+            const canvas = document.getElementById('sboxScatterCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const pad = 30;
+            const w = canvas.width - pad * 2;
+            const h = canvas.height - pad * 2;
+
+            ctx.strokeStyle = '#334155';
+            ctx.strokeRect(pad, pad, w, h);
+
+            ctx.strokeStyle = 'rgba(248, 113, 113, 0.25)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(pad, pad + h);
+            ctx.lineTo(pad + w, pad);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#38bdf8';
+            for (let x = 0; x < 256; x++) {
+                const px = pad + (x / 255) * w;
+                const py = pad + h - (sboxFlat[x] / 255) * h;
+                ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+            }
+        }
+
+        function drawSACMatrix(sacMatrix) {
+            const canvas = document.getElementById('sacCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const padL = 45, padT = 16;
+            const cellW = (canvas.width - padL - 15) / 8;
+            const cellH = (canvas.height - padT - 16) / 8;
+
+            ctx.font = '11px monospace';
+            for (let i = 0; i < 8; i++) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`In b${i}`, 5, padT + i * cellH + cellH / 1.6);
+
+                for (let j = 0; j < 8; j++) {
+                    const prob = sacMatrix[i][j];
+                    const deviation = Math.abs(prob - 0.5);
+                    const green = Math.round(180 - deviation * 500);
+                    ctx.fillStyle = `rgb(16, ${Math.max(60, green)}, 129)`;
+                    ctx.fillRect(padL + j * cellW, padT + i * cellH, cellW - 2, cellH - 2);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(prob.toFixed(2), padL + j * cellW + 6, padT + i * cellH + cellH / 1.6);
+                }
+            }
+        }
+
+        function loadMixPreset(type) {
+            if (type === 'fips') {
+                document.getElementById('mc_input').value = "DB 13 53 45 F2 0A 22 5C 01 01 01 01 C6 C6 C6 C6";
+            } else if (type === 'single_bit') {
+                document.getElementById('mc_input').value = "01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00";
+            }
+        }
+
+        function applyMixOutputToInput() {
+            if (lastMixFlatOut.length === 16) {
+                document.getElementById('mc_input').value = lastMixFlatOut.join(' ');
+            } else {
+                alert("Avval MixColumns amalini bajaring.");
+            }
+        }
+
+        async function runMixColumns(inverse) {
+            if (document.getElementById('p').value != 2 || document.getElementById('n').value != 8) {
+                setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1');
+            }
+
+            const rawBytes = document.getElementById('mc_input').value.trim().split(/\s+/);
+            const payload = {
+                p: 2,
+                n: 8,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: 'mixcolumns',
+                state: rawBytes,
+                inverse: inverse
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status === 'error') {
+                alert(data.message);
+                return;
+            }
+
+            const mc = data.mixcolumns;
+            lastMixFlatOut = mc.flat_out;
+            document.getElementById('mc_visual_area').style.display = 'block';
+
+            const render4x4 = (grid, highlightColor) => {
+                let h = `<table style="font-family:monospace; font-size:0.9rem; margin-top:0;">`;
+                grid.forEach(row => {
+                    h += `<tr>` + row.map(cell =>
+                        `<td style="padding:8px; color:${highlightColor || '#f1f5f9'}; font-weight:bold;">${cell}</td>`
+                    ).join('') + `</tr>`;
+                });
+                return h + `</table>`;
+            };
+
+            document.getElementById('mc_mds_table').innerHTML = render4x4(mc.mds_matrix, '#f59e0b');
+            document.getElementById('mc_in_table').innerHTML = render4x4(mc.input_matrix, '#38bdf8');
+            document.getElementById('mc_out_table').innerHTML = render4x4(mc.output_matrix, '#10b981');
+
+            document.getElementById('mc_steps_box').innerHTML = `
+                <div><b>Rejim:</b> ${mc.mode} | <b>O'zgargan bitlar soni (Diffuziya):</b> <span style="color:#10b981;">${mc.changed_bits} / 128 bit</span></div>
+                <div><b>Chiqish (Flat Hex):</b> <code>${mc.flat_out.join(' ')}</code></div>
+                <hr style="border-color:#334155; margin:8px 0;">
+                <div class="steps"><b>1-ustun uchun GF(2⁸) ko'paytirish va XOR qadamlari:</b>
+${mc.col0_steps.join('\n')}</div>
+            `;
+        }
+
+        function loadAesPreset(type) {
+            if (type === 'fips') {
+                document.getElementById('aes_pt').value = "32 43 F6 A8 88 5A 30 8D 31 31 98 A2 E0 37 07 34";
+                document.getElementById('aes_key').value = "2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C";
+            } else if (type === 'zeros') {
+                document.getElementById('aes_pt').value = "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00";
+                document.getElementById('aes_key').value = "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00";
+            }
+        }
+
+        async function runAes128Trace() {
+            if (document.getElementById('p').value != 2 || document.getElementById('n').value != 8) {
+                setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1');
+            }
+
+            const ptBytes = document.getElementById('aes_pt').value.trim().split(/\s+/);
+            const keyBytes = document.getElementById('aes_key').value.trim().split(/\s+/);
+
+            const payload = {
+                p: 2,
+                n: 8,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: 'aes128',
+                plaintext: ptBytes,
+                key: keyBytes
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status === 'error') {
+                alert(data.message);
+                return;
+            }
+
+            const aes = data.aes128;
+            lastAesCiphertext = aes.ciphertext.join(' ');
+
+            const sumBox = document.getElementById('aes_summary');
+            sumBox.style.display = 'block';
+            sumBox.innerHTML = `
+                <div><b>Modul ko‘phad P(x):</b> ${aes.mod_poly}</div>
+                <div><b>Plaintext:</b> <code>${aes.plaintext.join(' ')}</code></div>
+                <div><b>Ciphertext (10-raund natijasi):</b> <span style="color:#10b981; font-size:1.1rem; font-weight:bold;">${lastAesCiphertext}</span></div>
+            `;
+
+            document.getElementById('aes_chart_wrap').style.display = 'block';
+            drawAesAvalanche(aes.rounds);
+
+            const miniGrid = (title, grid, color) => {
+                if (!grid) return `<div style="opacity:0.4; text-align:center; padding-top:25px; font-size:0.8rem;"><i>10-raundda MixColumns yo'q</i></div>`;
+                let h = `<div style="text-align:center;"><div style="font-size:0.78rem; color:${color}; margin-bottom:4px;"><b>${title}</b></div>`;
+                h += `<table style="font-family:monospace; font-size:0.8rem; margin:auto;">`;
+                grid.forEach(row => {
+                    h += `<tr>` + row.map(c => `<td style="padding:4px 6px;">${c}</td>`).join('') + `</tr>`;
+                });
+                return h + `</table></div>`;
+            };
+
+            let roundsHtml = '';
+            aes.rounds.forEach(r => {
+                roundsHtml += `
+                    <details ${r.round === 0 || r.round === 1 || r.round === 10 ? 'open' : ''} style="background:#060911; border:1px solid #1e293b; border-radius:8px; padding:12px; margin-bottom:10px;">
+                        <summary style="cursor:pointer; font-weight:bold; color:#38bdf8;">
+                            Raund ${r.round} ${r.round === 0 ? '(Boshlang‘ich AddRoundKey)' : (r.round === 10 ? '(Yakuniy Raund)' : '')}
+                            — <span style="color:#f59e0b; font-weight:normal;">O‘zgargan bitlar: ${r.diff_bits} / 128</span>
+                        </summary>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-top:12px;">
+                            ${r.round > 0 ? miniGrid('1. SubBytes', r.after_sub_bytes, '#38bdf8') : ''}
+                            ${r.round > 0 ? miniGrid('2. ShiftRows', r.after_shift_rows, '#818cf8') : ''}
+                            ${r.round > 0 ? miniGrid('3. MixColumns', r.after_mix_columns, '#f59e0b') : ''}
+                            ${miniGrid('Round Key [' + r.round + ']', r.round_key, '#94a3b8')}
+                            ${miniGrid(r.round === 0 ? 'AddRoundKey' : '4. AddRoundKey', r.after_add_round_key, '#10b981')}
+                        </div>
+                    </details>
+                `;
+            });
+            document.getElementById('aes_rounds_container').innerHTML = roundsHtml;
+        }
+
+        function drawAesAvalanche(rounds) {
+            const canvas = document.getElementById('aesAvalancheCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const pad = 35;
+            const w = canvas.width - pad * 2;
+            const h = canvas.height - pad * 2;
+
+            const midY = pad + h * 0.5;
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(pad, midY);
+            ctx.lineTo(pad + w, midY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#10b981';
+            ctx.font = '11px monospace';
+            ctx.fillText('64 bit (50%)', pad + 5, midY - 5);
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            rounds.forEach((r, idx) => {
+                const x = pad + (idx / 10) * w;
+                const y = pad + h - (r.diff_bits / 128) * h;
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            rounds.forEach((r, idx) => {
+                const x = pad + (idx / 10) * w;
+                const y = pad + h - (r.diff_bits / 128) * h;
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(`R${r.round}:${r.diff_bits}`, x - 14, y - 8);
+            });
+        }
+
+        function loadAesDecPreset() {
+            document.getElementById('aes_dec_ct').value = "39 25 84 1D 02 DC 09 FB DC 11 85 97 19 6A 0B 32";
+            document.getElementById('aes_dec_key').value = "2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C";
+        }
+
+        function copyLastCiphertext() {
+            if (lastAesCiphertext) {
+                document.getElementById('aes_dec_ct').value = lastAesCiphertext;
+                document.getElementById('aes_dec_key').value = document.getElementById('aes_key').value.trim();
+            } else {
+                alert("Avval AES-128 Shifrlash bo‘limida shifrlashni bajaring.");
+            }
+        }
+
+        async function runAes128DecryptTrace() {
+            if (document.getElementById('p').value != 2 || document.getElementById('n').value != 8) {
+                setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1');
+            }
+
+            const ctBytes = document.getElementById('aes_dec_ct').value.trim().split(/\s+/);
+            const keyBytes = document.getElementById('aes_dec_key').value.trim().split(/\s+/);
+
+            const payload = {
+                p: 2,
+                n: 8,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: 'aes128_decrypt',
+                ciphertext: ctBytes,
+                key: keyBytes
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status === 'error') {
+                alert(data.message);
+                return;
+            }
+
+            const dec = data.aes128_decrypt;
+            const sumBox = document.getElementById('aes_dec_summary');
+            sumBox.style.display = 'block';
+            sumBox.innerHTML = `
+                <div><b>Modul ko‘phad P(x):</b> ${dec.mod_poly}</div>
+                <div><b>Kirish Ciphertext:</b> <code>${dec.ciphertext.join(' ')}</code></div>
+                <div><b>Tiklangan Plaintext (K₀ dan so‘ng):</b> <span style="color:#38bdf8; font-size:1.1rem; font-weight:bold;">${dec.recovered_plaintext.join(' ')}</span></div>
+            `;
+
+            const miniGrid = (title, grid, color) => {
+                if (!grid) return `<div style="opacity:0.4; text-align:center; padding-top:25px; font-size:0.8rem;"><i>Ushbu bosqichda bajarilmaydi</i></div>`;
+                let h = `<div style="text-align:center;"><div style="font-size:0.78rem; color:${color}; margin-bottom:4px;"><b>${title}</b></div>`;
+                h += `<table style="font-family:monospace; font-size:0.8rem; margin:auto;">`;
+                grid.forEach(row => {
+                    h += `<tr>` + row.map(c => `<td style="padding:4px 6px;">${c}</td>`).join('') + `</tr>`;
+                });
+                return h + `</table></div>`;
+            };
+
+            let roundsHtml = '';
+            dec.rounds.forEach((r, idx) => {
+                roundsHtml += `
+                    <details ${idx === 0 || idx === 1 || idx === dec.rounds.length - 1 ? 'open' : ''} style="background:#060911; border:1px solid #1e293b; border-radius:8px; padding:12px; margin-bottom:10px;">
+                        <summary style="cursor:pointer; font-weight:bold; color:#c084fc;">
+                            ${r.step_title} — <span style="color:#94a3b8; font-weight:normal;">Ciphertext dan bit farqi: ${r.diff_bits} / 128</span>
+                        </summary>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-top:12px;">
+                            ${idx > 0 ? miniGrid('1. InvShiftRows', r.after_inv_shift_rows, '#818cf8') : ''}
+                            ${idx > 0 ? miniGrid('2. InvSubBytes', r.after_inv_sub_bytes, '#38bdf8') : ''}
+                            ${miniGrid('Round Key [' + r.key_index + ']', r.round_key, '#94a3b8')}
+                            ${miniGrid(idx === 0 ? 'AddRoundKey (K₁₀)' : '3. AddRoundKey', r.after_add_round_key, '#10b981')}
+                            ${idx > 0 && idx < dec.rounds.length - 1 ? miniGrid('4. InvMixColumns', r.after_inv_mix_columns, '#f59e0b') : ''}
+                        </div>
+                    </details>
+                `;
+            });
+            document.getElementById('aes_dec_rounds_container').innerHTML = roundsHtml;
+        }
+
+        function toggleCipherUi() {
+            const act = document.getElementById('mode_action').value;
+            const mode = document.getElementById('cipher_mode').value;
+            document.getElementById('iv_row').style.display = (mode === 'CBC') ? 'block' : 'none';
+            document.getElementById('input_fmt_row').style.display = (act === 'encrypt') ? 'block' : 'none';
+            document.getElementById('payload_label').innerText = (act === 'encrypt')
+                ? 'Shifrlanadigan matn (UTF-8) yoki Hex:'
+                : 'Deshifrlanadigan Ciphertext (16 baytga karrali Hex):';
+        }
+
+        function transferToDecrypt() {
+            document.getElementById('mode_action').value = 'decrypt';
+            toggleCipherUi();
+            document.getElementById('mode_payload').value = lastModeCipherHex;
+            if (lastModeIvHex) {
+                document.getElementById('mode_iv').value = lastModeIvHex;
+            }
+        }
+
+        async function runAesBlockMode() {
+            if (document.getElementById('p').value != 2 || document.getElementById('n').value != 8) {
+                setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1');
+            }
+
+            const payload = {
+                p: 2,
+                n: 8,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: 'aes_mode',
+                mode_action: document.getElementById('mode_action').value,
+                cipher_mode: document.getElementById('cipher_mode').value,
+                input_format: document.getElementById('input_format').value,
+                payload: document.getElementById('mode_payload').value,
+                key_format: document.getElementById('key_format').value,
+                key: document.getElementById('mode_key').value,
+                iv_hex: document.getElementById('mode_iv').value
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const box = document.getElementById('mode_result_box');
+            box.style.display = 'block';
+
+            if (data.status === 'error') {
+                box.innerHTML = `<span class="error">Xatolik: ${data.message}</span>`;
+                return;
+            }
+
+            const r = data.aes_mode;
+            let html = `<div><b>Rejim:</b> AES-128-${r.mode} | <b>Modul P(x):</b> ${r.mod_poly}</div>`;
+            if (r.iv_hex) {
+                html += `<div><b>IV (16 bayt):</b> <code style="color:#f59e0b;">${r.iv_hex}</code></div>`;
+            }
+
+            if (r.action === 'encrypt') {
+                lastModeCipherHex = r.ciphertext_hex;
+                lastModeIvHex = r.iv_hex || "";
+                document.getElementById('send_to_decrypt_btn').style.display = 'block';
+
+                html += `<div><b>Asl uzunlik:</b> ${r.original_byte_len} bayt → <b>PKCS#7 Padding bilan:</b> ${r.padded_byte_len} bayt (${r.blocks.length} ta blok)</div>`;
+                html += `<div style="margin-top:8px;"><b>Ciphertext (Hex):</b><br><span style="color:#10b981; font-size:1.05rem; word-break:break-all;">${r.ciphertext_hex}</span></div>`;
+                html += `<hr style="border-color:#334155; margin:10px 0;"><b>Bloklar bo'yicha zanjir tafsiloti:</b><table><tr><th>Blok #</th><th>PKCS#7 Padded Kirish</th>${r.mode === 'CBC' ? '<th>IV / Prev ⊕ Blok</th>' : ''}<th>Ciphertext Bloki</th></tr>`;
+                r.blocks.forEach(b => {
+                    html += `<tr><td>${b.block_index}</td><td>${b.padded_hex}</td>${r.mode === 'CBC' ? `<td>${b.after_cbc_xor_hex}</td>` : ''}<td style="color:#38bdf8;">${b.cipher_hex}</td></tr>`;
+                });
+                html += `</table>`;
+            } else {
+                document.getElementById('send_to_decrypt_btn').style.display = 'none';
+                html += `<div style="margin-top:8px;"><b>Tiklangan Matn (UTF-8):</b><br><span style="color:#38bdf8; font-size:1.1rem; font-weight:bold;">${r.recovered_text}</span></div>`;
+                html += `<div style="margin-top:6px;"><b>PKCS#7 olib tashlangan Hex:</b> <code>${r.unpadded_hex}</code></div>`;
+                html += `<hr style="border-color:#334155; margin:10px 0;"><b>Bloklar bo'yicha deshifrlash tafsiloti:</b><table><tr><th>Blok #</th><th>Ciphertext Bloki</th>${r.mode === 'CBC' ? '<th>AES⁻¹ chiqishi</th>' : ''}<th>Padded Plaintext</th></tr>`;
+                r.blocks.forEach(b => {
+                    html += `<tr><td>${b.block_index}</td><td>${b.cipher_hex}</td>${r.mode === 'CBC' ? `<td>${b.before_cbc_xor_hex}</td>` : ''}<td style="color:#10b981;">${b.plain_padded_hex}</td></tr>`;
+                });
+                html += `</table>`;
+            }
+
+            box.innerHTML = html;
+        }
+
+        async function runReedSolomon() {
+            if (document.getElementById('p').value != 2 || document.getElementById('n').value != 8) {
+                setPreset(2, 8, 'x^8 + x^4 + x^3 + x + 1');
+            }
+
+            const posStr = document.getElementById('rs_corrupt_pos').value.trim();
+            const valStr = document.getElementById('rs_corrupt_val').value.trim();
+
+            const payload = {
+                p: 2,
+                n: 8,
+                mod_poly: document.getElementById('mod_poly').value,
+                action: 'reed_solomon',
+                message: document.getElementById('rs_msg').value,
+                input_format: 'text',
+                nsym: document.getElementById('rs_nsym').value,
+                corrupt_positions: posStr ? posStr.split(',') : [],
+                corrupt_values: valStr ? valStr.split(',') : []
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const box = document.getElementById('rs_output');
+            box.style.display = 'block';
+
+            if (data.status === 'error') {
+                box.innerHTML = `<span class="error">Xatolik: ${data.message}</span>`;
+                return;
+            }
+
+            const rs = data.reed_solomon;
+            const renderByteBadges = (hexArr, highlightIndices, badgeColor) => {
+                return hexArr.map((b, i) => {
+                    const isHi = highlightIndices.includes(i);
+                    const isParity = i >= rs.original_hex.length;
+                    const bg = isHi ? badgeColor : (isParity ? '#334155' : '#0f172a');
+                    return `<span title="Index: ${i}" style="display:inline-block; padding:3px 5px; margin:2px; border-radius:4px; background:${bg}; border:1px solid #475569; font-size:0.82rem;">${b}</span>`;
+                }).join('');
+            };
+
+            const corruptedIndices = rs.injected_errors.map(e => e.index);
+
+            box.innerHTML = `
+                <div><b>Kod standarti:</b> <span style="color:#38bdf8;">${rs.rs_spec}</span> | <b>Maksimal tuzatish quvvati:</b> t = ${rs.t_max} bayt | <b>Primitiv α:</b> 0x${rs.alpha_hex}</div>
+                <div><b>Holat:</b> <span style="color:${rs.success ? '#10b981' : '#f87171'}; font-weight:bold;">${rs.status_msg}</span></div>
+                <hr style="border-color:#334155; margin:10px 0;">
+
+                <div style="margin-bottom:8px;"><b>1. Kodlangan Blok (To'q — Axborot, Kulrang — Nazorat/Parity):</b><br>
+                    ${renderByteBadges(rs.codeword_hex, [], '')}
+                </div>
+
+                <div style="margin-bottom:8px;"><b>2. Kanaldan Qabul Qilingan Blok (Qizil — Buzilgan baytlar):</b><br>
+                    ${renderByteBadges(rs.received_hex, corruptedIndices, '#b91c1c')}
+                </div>
+
+                <div style="margin-bottom:8px;"><b>Sindromlar S₀..S₂ₜ₋₁:</b> <code>${rs.syndromes_hex.join(' ')}</code></div>
+                <div style="margin-bottom:8px;"><b>Xato Lokator Ko'phadi Λ(x):</b> <code>[${rs.error_locator_hex.join(', ')}]</code> | <b>Chien topgan indekslar:</b> [${rs.found_positions.join(', ')}]</div>
+
+                <div style="margin-bottom:8px;"><b>3. Tiklangan Blok (Yashil — Forney algoritmi tuzatgan baytlar):</b><br>
+                    ${renderByteBadges(rs.corrected_hex, rs.found_positions, '#047857')}
+                </div>
+
+                <div style="margin-top:10px; font-size:1.05rem;"><b>Tiklangan Matn:</b> <span style="color:#38bdf8; font-weight:bold;">${rs.recovered_text}</span></div>
+            `;
+        }
+
+        function setEccPreset(p, a, b, px, py, k) {
+            document.getElementById('ecc_p').value = p;
+            document.getElementById('ecc_a').value = a;
+            document.getElementById('ecc_b').value = b;
+            document.getElementById('ecc_px').value = px;
+            document.getElementById('ecc_py').value = py;
+            document.getElementById('ecc_k').value = k;
+            document.getElementById('ecc_action').value = 'scalar';
+            toggleEccInputs();
+        }
+
+        function toggleEccInputs() {
+            const act = document.getElementById('ecc_action').value;
+            document.getElementById('ecc_k_box').style.display = (act === 'scalar') ? 'block' : 'none';
+            document.getElementById('ecc_q_box').style.display = (act === 'add') ? 'grid' : 'none';
+        }
+
+        function selectEccPoint(x, y) {
+            document.getElementById('ecc_px').value = x;
+            document.getElementById('ecc_py').value = y;
+        }
+
+        async function runEcc() {
+            const payload = {
+                p: document.getElementById('ecc_p').value,
+                n: 1,
+                action: 'ecc',
+                ecc_a: document.getElementById('ecc_a').value,
+                ecc_b: document.getElementById('ecc_b').value,
+                ecc_action: document.getElementById('ecc_action').value,
+                px: document.getElementById('ecc_px').value,
+                py: document.getElementById('ecc_py').value,
+                qx: document.getElementById('ecc_qx').value,
+                qy: document.getElementById('ecc_qy').value,
+                scalar_k: document.getElementById('ecc_k').value
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const outBox = document.getElementById('ecc_output');
+            const ptsBox = document.getElementById('ecc_points_list');
+            outBox.style.display = 'block';
+
+            if (data.status === 'error') {
+                outBox.innerHTML = `<span class="error">Xatolik: ${data.message}</span>`;
+                ptsBox.style.display = 'none';
+                return;
+            }
+
+            const ecc = data.ecc;
+            const resStr = Array.isArray(ecc.result_point) ? `(${ecc.result_point[0]}, ${ecc.result_point[1]})` : ecc.result_point;
+
+            outBox.innerHTML = `
+                <div><b>Natija nuqta:</b> <span style="color:#10b981; font-size:1.15rem; font-weight:bold;">${resStr}</span></div>
+                <div><b>Egri chiziq tartibi #E(GF(${ecc.p})):</b> ${ecc.group_order} | <b>P nuqta tartibi:</b> ${ecc.point_order}</div>
+                <hr style="border-color:#334155; margin:8px 0;">
+                <div class="steps"><b>Hisoblash qadamlari:</b>
+${ecc.steps.join('\n')}</div>
+            `;
+
+            ptsBox.style.display = 'block';
+            let ptsHtml = `<div style="color:#94a3b8; margin-bottom:6px;">Barcha affin nuqtalar (${ecc.all_points.length} ta) — P sifatida tanlash uchun bosing:</div>`;
+            ptsHtml += ecc.all_points.map(pt =>
+                `<span onclick="selectEccPoint(${pt[0]}, ${pt[1]})" style="cursor:pointer; display:inline-block; padding:2px 6px; margin:2px; background:#0f172a; border:1px solid #334155; border-radius:4px; color:#38bdf8;">(${pt[0]},${pt[1]})</span>`
+            ).join('');
+            ptsBox.innerHTML = ptsHtml;
+
+            drawEccPlot(ecc);
+        }
+
+        function drawEccPlot(ecc) {
+            const canvas = document.getElementById('eccCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const pad = 35;
+            const size = canvas.width - pad * 2;
+            const p = ecc.p;
+            const scale = size / (p - 1 || 1);
+
+            const toPx = (x, y) => ({
+                cx: pad + x * scale,
+                cy: pad + size - y * scale
+            });
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad, pad, size, size);
+
+            const symY = pad + size / 2;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(pad, symY);
+            ctx.lineTo(pad + size, symY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#475569';
+            ecc.all_points.forEach(pt => {
+                const {cx, cy} = toPx(pt[0], pt[1]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, p <= 31 ? 4 : 2.5, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+
+            const validTrace = ecc.trace_points.filter(t => Array.isArray(t.point));
+            if (validTrace.length > 1) {
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                validTrace.forEach((item, idx) => {
+                    const {cx, cy} = toPx(item.point[0], item.point[1]);
+                    if (idx === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+            }
+
+            ctx.font = '11px monospace';
+            validTrace.forEach((item, idx) => {
+                const {cx, cy} = toPx(item.point[0], item.point[1]);
+                const isLast = (idx === validTrace.length - 1);
+                ctx.fillStyle = isLast ? '#10b981' : (idx === 0 ? '#38bdf8' : '#f59e0b');
+                ctx.beginPath();
+                ctx.arc(cx, cy, isLast || idx === 0 ? 6 : 4, 0, 2 * Math.PI);
+                ctx.fill();
+
+                if (p <= 47 || idx === 0 || isLast) {
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.fillText(item.label, cx + 7, cy - 5);
+                }
+            });
+        }
+
+        function randomizeEcdhKeys() {
+            const p = parseInt(document.getElementById('ecdh_p').value) || 97;
+            const maxK = Math.max(5, p - 2);
+            document.getElementById('ecdh_da').value = Math.floor(Math.random() * (maxK - 2)) + 2;
+            document.getElementById('ecdh_db').value = Math.floor(Math.random() * (maxK - 2)) + 2;
+        }
+
+        function sendEcdhKeyToAes() {
+            if (!lastEcdhAesKey) return;
+            document.getElementById('key_format').value = 'hex';
+            document.getElementById('mode_key').value = lastEcdhAesKey;
+            const modeNavBtn = document.querySelector("button[onclick*='tab-aes-mode']");
+            switchTab('tab-aes-mode', modeNavBtn);
+        }
+
+        async function runEcdh() {
+            const payload = {
+                p: document.getElementById('ecdh_p').value,
+                n: 1,
+                action: 'ecdh',
+                ecc_a: document.getElementById('ecdh_a').value,
+                ecc_b: document.getElementById('ecdh_b').value,
+                gx: document.getElementById('ecdh_gx').value,
+                gy: document.getElementById('ecdh_gy').value,
+                priv_alice: document.getElementById('ecdh_da').value,
+                priv_bob: document.getElementById('ecdh_db').value
+            };
+
+            const res = await fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const box = document.getElementById('ecdh_output');
+            box.style.display = 'block';
+
+            if (data.status === 'error') {
+                box.innerHTML = `<span class="error">Xatolik: ${data.message}</span>`;
+                return;
+            }
+
+            const e = data.ecdh;
+            lastEcdhAesKey = e.derived_aes_key_hex;
+            document.getElementById('use_ecdh_in_aes_btn').style.display = 'inline-block';
+
+            box.innerHTML = `
+                <div><b>Egri chiziq:</b> ${e.curve} | <b>Generator G:</b> (${e.generator[0]}, ${e.generator[1]}) (Tartibi: ${e.generator_order})</div>
+                <hr style="border-color:#334155; margin:10px 0;">
+
+                <div style="display:grid; grid-template-columns: 1fr auto 1fr; gap:12px; align-items:center; margin:10px 0;">
+                    <div style="background:#0f172a; padding:10px; border-radius:6px; border-left:3px solid #38bdf8;">
+                        <b style="color:#38bdf8;">Alice Hisob-kitobi:</b><br>
+                        Maxfiy: <code>d_A = ${e.alice.private_d}</code><br>
+                        Ochiq kalit: <code>Q_A = ${e.alice.private_d}·G = (${e.alice.public_Q[0]}, ${e.alice.public_Q[1]})</code><br>
+                        Umumiy nuqta: <code>S_A = ${e.alice.private_d}·Q_B = (${e.alice.computed_secret[0]}, ${e.alice.computed_secret[1]})</code>
+                    </div>
+
+                    <div style="text-align:center; color:#f59e0b; font-size:0.85rem;">
+                        <div>Q_A (${e.alice.public_Q[0]},${e.alice.public_Q[1]}) ⟶</div>
+                        <div style="margin:6px 0; font-size:0.75rem; color:#94a3b8;">[Ochiq kanal]</div>
+                        <div>⟵ Q_B (${e.bob.public_Q[0]},${e.bob.public_Q[1]})</div>
+                    </div>
+
+                    <div style="background:#0f172a; padding:10px; border-radius:6px; border-left:3px solid #c084fc;">
+                        <b style="color:#c084fc;">Bob Hisob-kitobi:</b><br>
+                        Maxfiy: <code>d_B = ${e.bob.private_d}</code><br>
+                        Ochiq kalit: <code>Q_B = ${e.bob.private_d}·G = (${e.bob.public_Q[0]}, ${e.bob.public_Q[1]})</code><br>
+                        Umumiy nuqta: <code>S_B = ${e.bob.private_d}·Q_A = (${e.bob.computed_secret[0]}, ${e.bob.computed_secret[1]})</code>
+                    </div>
+                </div>
+
+                <hr style="border-color:#334155; margin:10px 0;">
+                <div><b>Natija tekshiruvi:</b> <span style="color:#10b981; font-weight:bold;">${e.matched ? 'S_A == S_B (Umumiy maxfiy nuqta mos keldi!)' : 'Mos kelmadi'}</span></div>
+                <div><b>SHA-256 KDF orqali olingan AES-128 Kaliti (X = ${e.shared_x}):</b> <code style="color:#38bdf8; font-size:1rem;">${e.derived_aes_key_hex}</code></div>
+            `;
+        }
+    </script>
+</body>
+</html>
