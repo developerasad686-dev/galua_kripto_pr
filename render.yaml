@@ -1,0 +1,25 @@
+databases:
+  - name: galoislab-db
+    plan: free
+    databaseName: galoislab
+    user: galoislab
+
+services:
+  - type: web
+    name: galoislab
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn galois_platform.wsgi:application
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: galoislab-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: false
+      - key: PYTHON_VERSION
+        value: 3.12.7

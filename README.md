@@ -27,3 +27,7 @@ python manage.py runserver
 ```
 
 Brauzerda oching: `http://127.0.0.1:8000/`
+
+## Render'ga joylashtirish
+
+GitHub repozitoriysini Render'ga ulang va **Blueprint** sifatida `render.yaml` faylini tanlang. Render PostgreSQL ma'lumotlar bazasi, Django sirli kaliti, statik fayllar va ishga tushirish buyrug'ini avtomatik sozlaydi.
